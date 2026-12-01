@@ -139,7 +139,7 @@ The importer keeps stable IDs, so importing the same database again updates exis
 
 ### Offline use and backups
 
-Open your lists once while online to cache them. Task changes made without a connection stay in this browser and sync when the server becomes reachable. A rejected change stays in the queue for recovery. Keep the browser's site data until sync finishes; signing out clears its cached data and queued changes. Account changes and push setup require a connection.
+The app is cached on your first visit and opens without a connection. Open your lists once while online to cache their data. Task changes made without a connection stay in this browser and sync when the server becomes reachable. A rejected change stays in the queue for recovery. Keep the browser's site data until sync finishes; signing out clears its cached data and queued changes. Account changes and push setup require a connection.
 
 PocketBase takes a backup every day at **03:00 in the server's timezone** and keeps the last **7** in its data volume. Restore through **Admin dashboard → Settings → Backups**. Copy backups to another disk or machine as well, because the local backup shares the database's storage.
 
@@ -229,7 +229,7 @@ Built with Preact (the React API via `@preact/compat`), Vite, TypeScript, Tailwi
 
 **How do I get my data out?** Account → Data → **Export everything** writes one JSON file with every area, project, section and to-do. Import merges by id, so re-importing the same file updates existing records without duplicating them.
 
-**Does it work offline?** Previously loaded lists remain available, and task changes queue locally until your connection returns. See [offline use and backups](#offline-use-and-backups).
+**Does it work offline?** The app opens offline after the first visit, previously loaded lists remain available, and task changes queue locally until your connection returns. See [offline use and backups](#offline-use-and-backups).
 
 **Where's my data?** The server stores it in the `zings` volume (`/pb/pb_data`). Browsers also cache lists for offline use. Export it from the app or use the dashboard's *Backups* page.
 

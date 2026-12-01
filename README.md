@@ -39,7 +39,7 @@ Try Zings in your browser without creating an account. Your demo changes stay in
 | Keyboard navigation, multi-select and drag ordering | Optional client-side encryption for task notes |
 | Things 3 import and full JSON export | Light, dark and auto themes |
 
-Install Zings as a **PWA** on your phone or desktop. Previously loaded lists work offline, and task changes queue until the backend is reachable again. Reminders use browser notifications and Web Push on supported devices; HTTPS and permission are required.
+Install Zings as a **PWA** on your phone or desktop. The app itself is cached on the first visit, so it opens without a connection; lists you have loaded stay readable and task changes queue until the backend is reachable again. Reminders use browser notifications and Web Push on supported devices; HTTPS and permission are required.
 
 For integrations, use the **REST API**, webhooks and email-to-task endpoint. AI breakdown and capture work with your own Anthropic or OpenRouter key. [Setup and examples](docs/user-guide.md).
 
