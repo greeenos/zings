@@ -1,10 +1,16 @@
-// Bump this whenever the app shell changes meaningfully.
-const VERSION = 'v15';
+// Built by vite-plugin-pwa (injectManifest, see vite.config.ts): the build replaces
+// self.__WB_MANIFEST with every hashed file it emitted. So the whole app shell works
+// offline from the first visit, and each build gets its own cache name, which also
+// makes the browser pick up the new worker. No manual version bump.
+const PRECACHE = self.__WB_MANIFEST.map((entry) => '/' + entry.url.replace(/^\//, ''));
+const VERSION = [...PRECACHE.join()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0).toString(36);
 const STATIC_CACHE = `zings-static-${VERSION}`;
 const RUNTIME_CACHE = `zings-runtime-${VERSION}`;
 
-// Minimal app shell — the document itself is fetched network-first, so we don't precache it.
+// Build output plus the icons from public/. The document is still fetched network-first;
+// the precached /index.html is only the offline fallback.
 const SHELL_ASSETS = [
+  ...PRECACHE,
   '/manifest.json',
   '/brand-icon.png',
   '/favicon.ico',
@@ -85,13 +91,16 @@ async function networkFirstNavigation(request) {
     cache.put('/', fresh.clone()).catch(() => {});
     return fresh;
   } catch {
-    const cached = (await caches.match(request)) || (await caches.match('/'));
+    const cached = (await caches.match(request)) || (await caches.match('/')) || (await caches.match('/index.html'));
     if (cached) return cached;
     return new Response('Offline', { status: 503, statusText: 'Offline' });
   }
 }
 
 async function staleWhileRevalidate(request) {
+  // Hashed build files never change under the same name: serve the precached copy as is.
+  const precached = await caches.open(STATIC_CACHE).then((c) => c.match(request));
+  if (precached) return precached;
   const cache = await caches.open(RUNTIME_CACHE);
   const cached = await cache.match(request);
   const network = fetch(request)
