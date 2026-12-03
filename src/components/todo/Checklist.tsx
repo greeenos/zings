@@ -75,7 +75,7 @@ export function Checklist({ items, onChange }: Props) {
               type="button"
               onClick={() => patch(item.id, { done: !item.done })}
               className={cn(
-                "flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[4px] border-2 transition-colors",
+                "flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[4px] border-2 transition-colors focus-visible:outline-offset-1",
                 item.done
                   ? "border-primary bg-primary"
                   : "border-muted-foreground/35 hover:border-primary",

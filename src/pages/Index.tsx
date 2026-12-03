@@ -1047,7 +1047,7 @@ const Index = () => {
               onClick={() => setView(tab.to)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+                "flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors focus-visible:outline-offset-[-4px]",
                 active ? "text-foreground" : "text-muted-foreground",
               )}
             >
@@ -1060,7 +1060,7 @@ const Index = () => {
           onClick={() => setMobileOpen(true)}
           aria-controls="mobile-navigation"
           aria-expanded={mobileOpen}
-          className="flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground"
+          className="flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium text-muted-foreground focus-visible:outline-offset-[-4px]"
         >
           <Menu className="h-5 w-5" />
           More

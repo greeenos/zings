@@ -453,6 +453,7 @@ html.theme-reveal::view-transition-new(root) {
 .account-navigation button{display:flex;flex:1;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 12px;border-radius:10px;white-space:nowrap;font-size:13px;font-weight:500;color:hsl(var(--muted-foreground));transition:background .15s,color .15s}
 .account-navigation button:hover{background:hsl(var(--secondary))}
 .account-navigation button[aria-current=page]{color:hsl(var(--primary));background:hsl(var(--primary)/.1)}
+.account-navigation button:focus-visible{outline-offset:-2px}
 .theme-preview{display:flex;overflow:hidden;height:68px;border-radius:8px;background:#f7faf8;border:1px solid #dce5df}
 .theme-preview-sidebar{width:27%;background:#e7efe9;border-right:1px solid #dce5df}
 .theme-preview-content{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:7px}
