@@ -2,6 +2,7 @@ import { isDemo, demoToken, demoUser, readDemo, demoWrite } from './demo';
 import PocketBase, { BaseAuthStore, type BatchService, type ClientResponseError } from 'pocketbase';
 import { fromRecord } from '@/lib/record';
 import { toast } from '@/lib/toast';
+import { recoverRealtime } from '@/lib/realtime';
 
 /**
  * The app talks to the PocketBase server it is served from. Writes return the
@@ -190,6 +191,8 @@ export const update = (table: Table, ids: string[], patch: object) =>
 
 export const remove = (table: Table, ids: string[]) => run(ids.map((id) => ({ table, kind: 'delete', id })));
 
+let realtimeUsers = 0;
+let stopRecovery: (() => void) | undefined;
 /** Live changes from other devices. Returns the unsubscribe function. */
 export function subscribe<T>(table: Table, onChange: (action: string, row: T) => void): () => void {
   if (isDemo) {
@@ -204,8 +207,34 @@ export function subscribe<T>(table: Table, onChange: (action: string, row: T) =>
     window.addEventListener('storage',refresh);
     return ()=>{window.removeEventListener('zings:demo-change',refresh);window.removeEventListener('storage',refresh);};
   }
-  const pending = pb.collection(table).subscribe('*', (e) => onChange(e.action, fromRecord<T>(e.record)));
-  return () => void pending.then((unsubscribe) => unsubscribe()).catch(() => {});
+  if (realtimeUsers++ === 0) {
+    stopRecovery = recoverRealtime(pb, () => window.dispatchEvent(new Event('zings:resync')));
+  }
+  let stopped = false;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let unsubscribe: (() => Promise<void>) | undefined;
+  const connect = () => {
+    void pb.collection(table).subscribe('*', (e) => {
+      if (!stopped) onChange(e.action, fromRecord<T>(e.record));
+    }).then((off) => {
+      if (stopped) void off().catch(() => {});
+      else {
+        unsubscribe = off;
+        // Close the gap between the initial read and an established subscription.
+        window.dispatchEvent(new Event('zings:resync'));
+      }
+    }).catch(() => {
+      if (!stopped) retry = setTimeout(connect, 2000);
+    });
+  };
+  connect();
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(retry);
+    void unsubscribe?.().catch(() => {});
+    if (--realtimeUsers === 0) { stopRecovery?.(); stopRecovery = undefined; }
+  };
 }
 
 if (typeof window !== 'undefined') {

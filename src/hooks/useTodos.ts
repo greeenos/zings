@@ -57,7 +57,12 @@ export function useTodos() {
         if (action === 'create') {
           return current.some((x) => x.id === row.id) ? current : [row, ...current];
         }
-        if (action === 'update') return current.map((x) => (x.id === row.id ? row : x));
+        if (action === 'update') {
+          // Sharing or moving into a shared project can expose an existing task.
+          return current.some((x) => x.id === row.id)
+            ? current.map((x) => (x.id === row.id ? row : x))
+            : [row, ...current];
+        }
         if (action === 'delete') return current.filter((x) => x.id !== row.id);
         return current;
       });
